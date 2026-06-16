@@ -9,7 +9,7 @@ INA228 85V, 20-bit voltage/current/power/temperature monitor driver for ESP-IDF 
 - Built-in die temperature sensor
 - Bulk read (voltage + current + power in one call)
 - Optional hardware sample averaging (lower noise) — default off, behaves identically if unused
-- Device identity verification (manufacturer ID + device ID)
+- `begin()` verifies device identity on registration (manufacturer + device ID)
 - Hardware reset
 - Non-blocking init (`begin()` returns `esp_err_t`, never aborts the app)
 - Sentinel values: `-126.0f` = sensor not found, `-127.0f` = read error
@@ -29,7 +29,7 @@ Or with specific version:
 
 ```ini
 lib_deps =
-    https://github.com/valachbastl/AP_INA228.git#v1.0.0
+    https://github.com/valachbastl/AP_INA228.git#v1.1.0
 ```
 
 ## Usage
@@ -100,14 +100,6 @@ if (ret != ESP_OK) {
 }
 ```
 
-### Device Verification
-
-```cpp
-if (ina.verify() == ESP_OK) {
-    printf("INA228 detected\n");
-}
-```
-
 ## API Reference
 
 | Method | Description |
@@ -123,7 +115,6 @@ if (ina.verify() == ESP_OK) {
 | `getDieTemp(temp)` | Read die temperature [°C] |
 | `readAll(voltage, current, power)` | Read V, I, P at once |
 | `reset()` | Hardware reset |
-| `verify()` | Verify device identity (TI INA228) |
 
 ## Sentinel Values
 

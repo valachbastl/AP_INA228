@@ -10,15 +10,22 @@ AP_INA228::AP_INA228(i2c_master_bus_handle_t bus, uint8_t address)
 
 esp_err_t AP_INA228::begin()
 {
-    if (_dev != nullptr) {
-        return ESP_OK;  // jiz zaregistrovano
+    // Registrace zarizeni na sbernici (idempotentni).
+    if (_dev == nullptr) {
+        i2c_device_config_t dev_cfg = {};
+        dev_cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+        dev_cfg.device_address = _address;
+        dev_cfg.scl_speed_hz = 100000;
+        esp_err_t add = i2c_master_bus_add_device(_bus, &dev_cfg, &_dev);
+        if (add != ESP_OK) {
+            _dev = nullptr;
+            return add;
+        }
     }
 
-    i2c_device_config_t dev_cfg = {};
-    dev_cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    dev_cfg.device_address = _address;
-    dev_cfg.scl_speed_hz = 100000;
-    return i2c_master_bus_add_device(_bus, &dev_cfg, &_dev);
+    // Overeni identity na kazdem begin() (manufacturer + device ID) - podpora
+    // recovery re-begin (po hot-plug navratu cidla).
+    return _verify();
 }
 
 esp_err_t AP_INA228::configure(float shuntOhm, float maxCurrentA)
@@ -154,7 +161,7 @@ esp_err_t AP_INA228::reset()
     return _writeReg16(INA228_REG_CONFIG, 0x8000);
 }
 
-esp_err_t AP_INA228::verify()
+esp_err_t AP_INA228::_verify()
 {
     uint16_t mfr, dev;
     esp_err_t ret = _readReg16(INA228_REG_MANUFACTURER, mfr);

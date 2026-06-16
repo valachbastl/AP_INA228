@@ -1,0 +1,4 @@
+version: "1.1.0"
+description: "INA228 voltage/current/power/temperature monitor driver for the ESP-IDF new I2C master API"
+dependencies:
+  idf: ">=5.0.0"

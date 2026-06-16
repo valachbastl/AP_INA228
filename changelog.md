@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0] - 2026-06-16
+
+### Changed
+- **BREAKING:** `verify()` (overeni identity cipu) uz neni verejna metoda - presunuto do private a vola se automaticky z `begin()`. `begin()` nyni selze s `ESP_ERR_INVALID_RESPONSE`, pokud na adrese neni INA228.
+- Trida je nyni nekopirovatelna (`= delete` copy-ctor i operator=) - vlastni I2C handle, zabraneno dvojimu pouziti/uvolneni.
+
+### Added
+- ESP-IDF component baleni (`CMakeLists.txt` + `idf_component.yml`) - pouzitelne jako cista ESP-IDF komponenta, nejen pres PlatformIO.
+
 ## [1.0.0] - 2026-06-11
 
 ### Added

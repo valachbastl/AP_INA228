@@ -1,7 +1,7 @@
 {
     "name": "AP_INA228",
-    "version": "1.0.0",
-    "releaseDate": "2026-06-11",
+    "version": "1.1.0",
+    "releaseDate": "2026-06-16",
     "description": "INA228 voltage/current/power/temperature monitor driver for ESP-IDF new I2C master API",
     "keywords": ["ina228", "voltage", "current", "power", "temperature", "i2c", "esp-idf", "esp32"],
     "authors": [

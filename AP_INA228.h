@@ -44,11 +44,17 @@ public:
      */
     AP_INA228(i2c_master_bus_handle_t bus, uint8_t address);
 
+    // Vlastni I2C device handle (_dev) -> nekopirovatelne (zabrani dvojimu
+    // pouziti / uvolneni stejneho handle).
+    AP_INA228(const AP_INA228 &) = delete;
+    AP_INA228 &operator=(const AP_INA228 &) = delete;
+
     /**
-     * @brief Zaregistruje zarizeni na I2C sbernici. Nutno volat pred prvnim
-     *        ctenim/configure. Dokud nebyl volan (nebo selhal), vraci ostatni
-     *        metody ESP_ERR_INVALID_STATE.
-     * @return ESP_OK pri uspechu, jinak chyba z i2c_master_bus_add_device
+     * @brief Zaregistruje zarizeni na I2C sbernici a overi identitu cipu (manufacturer + device ID).
+     *        Nutno volat pred prvnim ctenim/configure. Dokud nebyl volan (nebo
+     *        selhal), vraci ostatni metody ESP_ERR_INVALID_STATE.
+     * @return ESP_OK pri uspechu, ESP_ERR_INVALID_RESPONSE pokud na adrese neni
+     *         INA228, jinak chyba z add_device / I2C cteni
      */
     esp_err_t begin();
 
@@ -120,17 +126,15 @@ public:
      */
     esp_err_t reset();
 
-    /**
-     * @brief Overi identitu zarizeni (manufacturer ID + device ID)
-     * @return ESP_OK pokud je zarizeni INA228
-     */
-    esp_err_t verify();
-
 private:
     i2c_master_bus_handle_t _bus;
     uint8_t                 _address;
     i2c_master_dev_handle_t _dev;
     float                   _currentLsb;
+
+    // Overi identitu zarizeni (manufacturer ID 0x5449 + device ID 0x228).
+    // Vola se interne z begin(); neni verejne API.
+    esp_err_t _verify();
 
     esp_err_t _readReg16(uint8_t reg, uint16_t &value);
     esp_err_t _writeReg16(uint8_t reg, uint16_t value);
